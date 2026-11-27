@@ -356,3 +356,16 @@ background-size: cover;} */
 .mehndi{background: red;}
 /* Clearer capital A (Great Vibes A looks lowercase) */
 .capA{font-family: 'Parisienne', cursive;}
+
+/* Venue location button */
+.map-btn{display: inline-block; padding: 10px 24px; border-radius: 25px; background: #d6001c; color: #fff; text-decoration: none;}
+.map-btn:hover{color: #fff; opacity: .9; text-decoration: none;}
+.section.location{padding-top: 0;}
+/* Our Story: slightly bigger text */
+.ourContent p{font-size: 18px; line-height: 32px;}
+@media (max-width: 767px){ .ourContent p{font-size: 16px; line-height: 28px;} }
+/* Single photos: bigger, faces centred in the circle */
+.groom img, .bride img{width: 200px; height: 200px;}
+.groom, .bride{text-align: center;}
+.groom img{object-position: 50% 0%;}   /* Rachana: keep head in frame */
+.bride img{object-position: 50% 50%;}  /* Abhi (photo pre-cropped square) */
