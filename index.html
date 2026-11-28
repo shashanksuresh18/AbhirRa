@@ -130,7 +130,7 @@
             </section>
             <section class="section" id="section2">
                 <div class="video">
-                    <video controls loop preload="auto" poster="images/rachana_poster.jpg">
+                    <video id="storyVideo" controls loop muted playsinline preload="metadata" poster="images/rachana_poster.jpg">
                         <source src="images/rachana_video.mp4" type="video/mp4" >
                     Your browser does not support the video tag.
                     </video>
@@ -151,7 +151,7 @@
                                 <h5>She Said</h5>
                                 <p>Our love story is simple, sweet, and a little unexpected.
                                     <br><br>
-                                    My world was small and happy: my work, my family, and my best friends, Poo and Mom. Love was never part of my plan.
+                                    My world was small and happy: my work, my family, and my best friends, Poo and Mom's. Love was never part of my plan.
                                     <br><br>
                                     But then Hanuman ji sent me a guy to show me how beautiful love can be. 🙏
                                     <br><br>
@@ -347,6 +347,18 @@
 
 //Wow 
 new WOW().init();
+
+// Autoplay video (muted) when it scrolls into view; pause when it leaves
+(function () {
+  var v = document.getElementById("storyVideo");
+  if (!v || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { v.play().catch(function () {}); } else { v.pause(); }
+    });
+  }, { threshold: 0.5 }).observe(v);
+})();
+
 const loader = setTimeout(showPage, 3000);
 
 function showPage() {
