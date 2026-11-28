@@ -130,10 +130,11 @@
             </section>
             <section class="section" id="section2">
                 <div class="video">
-                    <video id="storyVideo" controls loop muted playsinline preload="metadata" poster="images/rachana_poster.jpg">
+                    <video id="storyVideo" controls loop playsinline preload="metadata" poster="images/rachana_poster.jpg">
                         <source src="images/rachana_video.mp4" type="video/mp4" >
                     Your browser does not support the video tag.
                     </video>
+                    <button type="button" id="soundHint" class="sound-hint">🔊 Tap for sound</button>
                 </div>
             </section>
             <!--Our Lovee Story-->
@@ -348,13 +349,50 @@
 //Wow 
 new WOW().init();
 
-// Autoplay video (muted) when it scrolls into view; pause when it leaves
+// Autoplay video with sound when it scrolls into view; pause when it leaves.
+// Browsers block sound until the visitor has tapped/clicked the page once,
+// so if sound is blocked we play muted and show a "Tap for sound" button.
 (function () {
   var v = document.getElementById("storyVideo");
-  if (!v || !("IntersectionObserver" in window)) return;
+  var hint = document.getElementById("soundHint");
+  if (!v) return;
+  var wantSound = true;   // false once the guest mutes it themselves
+  var selfMute = false;   // true while our own code is muting
+
+  function showHint(show) { if (hint) hint.style.display = show ? "block" : "none"; }
+
+  function playWithSound() {
+    v.muted = false;
+    return v.play().then(function () { showHint(false); }).catch(function () {
+      selfMute = true; v.muted = true;
+      return v.play().then(function () { if (wantSound) showHint(true); }).catch(function () {});
+    });
+  }
+
+  // First tap/click/key anywhere on the page unlocks sound
+  function unlock() {
+    if (!v.paused && v.muted && wantSound) { v.muted = false; showHint(false); }
+  }
+  ["click", "touchend", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, unlock, { passive: true });
+  });
+
+  if (hint) hint.addEventListener("click", function (e) {
+    e.stopPropagation(); v.muted = false; showHint(false);
+    if (v.paused) v.play().catch(function () {});
+  });
+
+  // If the guest mutes it themselves, respect that
+  v.addEventListener("volumechange", function () {
+    if (v.muted && !selfMute) { wantSound = false; showHint(false); }
+    selfMute = false;
+    if (!v.muted) { wantSound = true; showHint(false); }
+  });
+
+  if (!("IntersectionObserver" in window)) return;
   new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { v.play().catch(function () {}); } else { v.pause(); }
+      if (e.isIntersecting) { playWithSound(); } else { v.pause(); showHint(false); }
     });
   }, { threshold: 0.5 }).observe(v);
 })();
